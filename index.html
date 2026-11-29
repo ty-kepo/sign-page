@@ -20,7 +20,7 @@
 </head>
 <body>
 <h1>Tanda tangani entri make.fun</h1>
-<p>Halaman ini hanya meminta dompet Phantom kamu menandatangani <b>pesan entri</b> untuk bounty &ldquo;Sum up 28 November&rsquo;s world news in one image&rdquo;. Ini <b>bukan transaksi</b> dan <b>tidak ada biaya</b>. Pesan ini tidak memindahkan uang dan tidak meminta frasa pemulihan atau kunci pribadi kamu.</p>
+<p>Halaman ini hanya meminta dompet Phantom kamu menandatangani <b>pesan entri</b> untuk bounty &ldquo;Build the best Rubik&rsquo;s Cube solver, 29 November 2026&rdquo;. Ini <b>bukan transaksi</b> dan <b>tidak ada biaya</b>. Pesan ini tidak memindahkan uang dan tidak meminta frasa pemulihan atau kunci pribadi kamu.</p>
 <p>Dompet yang harus menandatangani: <code>4WSXynwTXU2tWaeGhYeawkimoHiinzYMNam85U4b3kqq</code></p>
 <p><b>Penting:</b> buka halaman ini di <b>browser dalam aplikasi Phantom</b> (di Phantom, ketuk kolom &ldquo;Cari di Phantom&rdquo; lalu tempel alamat tautan ini). Kalau dibuka di Chrome, dompet tidak akan ditemukan.</p>
 <button id="connectBtn">1. Hubungkan dompet Phantom</button>
@@ -56,9 +56,9 @@ function base58Encode(bytes) {
   }
   return out;
 }
-var REPO = 'https://github.com/Ty-kepo/news-image-20261128';
-var COMMIT = '08bc03f3d40eefe8f7cd5b2cf75f51743ccc2892';
-var BUNDLE_SHA = '3b6584875fc724765d0262db3fd443b05d6f19d1490b9841711abbc93b1fec14';
+var REPO = 'https://github.com/Ty-kepo/rubiks-cube-solver';
+var COMMIT = 'd4267189e0e2ce85a7e27c86ed0e3f78f2d136a4';
+var BUNDLE_SHA = '66dd1f2ba420636c187e004bb2d1951a813c8c4bb3d6771d0f09dcdb62dbf5ec';
 var WALLET = '4WSXynwTXU2tWaeGhYeawkimoHiinzYMNam85U4b3kqq';
 var provider = null;
 function getProvider() {
@@ -89,7 +89,7 @@ document.getElementById('signBtn').onclick = function () {
   var message = [
     'make.fun entry v1',
     'Domain: make.fun',
-    'Competition: news-image-20261128',
+    'Competition: rubiks-cube-solver-01-run-20261129',
     'Repo: ' + REPO,
     'Commit: ' + COMMIT,
     'Transcripts: ' + BUNDLE_SHA,
