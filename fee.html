@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayar biaya masuk make.fun</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 16px; line-height: 1.5; color: #1a1a1a; }
+  h1 { font-size: 20px; }
+  code { background: #f0f0f0; padding: 2px 5px; border-radius: 4px; word-break: break-all; }
+  button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; border: none; border-radius: 10px; background: #4f46e5; color: #fff; }
+  button:disabled { background: #b9b7d6; }
+  button.secondary { background: #374151; }
+  textarea { width: 100%; height: 90px; font-size: 13px; }
+  pre { background: #f7f7f7; padding: 10px; border-radius: 8px; white-space: pre-wrap; word-break: break-all; font-size: 13px; }
+  #errLine { color: #b91c1c; }
+</style>
+<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+</head>
+<body>
+<h1>Bayar biaya masuk make.fun</h1>
+<p>Halaman ini membayar <b>biaya masuk $1 USDC</b> untuk bounty &ldquo;Make the best pirate game&rdquo;. Biaya ini <b>sekali per akun</b>. Ini adalah <b>pembayaran sungguhan</b>: dompet Phantom kamu akan mengirim 1 USDC (ditambah biaya jaringan Solana yang sangat kecil). Halaman ini tidak pernah meminta frasa pemulihan atau kunci pribadi kamu.</p>
+<p>Dompet yang membayar: <code>4WSXynwTXU2tWaeGhYeawkimoHiinzYMNam85U4b3kqq</code></p>
+<p><b>Penting:</b> buka halaman ini di <b>browser dalam aplikasi Phantom</b> (di Phantom, ketuk kolom &ldquo;Cari di Phantom&rdquo; lalu tempel alamat tautan ini). Dompetmu harus berisi minimal 1 USDC dan sedikit SOL untuk biaya jaringan.</p>
+<button id="connectBtn">1. Hubungkan dompet Phantom</button>
+<p id="walletLine"></p>
+<button id="payBtn" disabled>2. Bayar 1 USDC</button>
+<pre id="msgBox">Status pembayaran akan muncul di sini.</pre>
+<p><b>Hasil &mdash; salin semua dan kirim ke Muse:</b></p>
+<textarea id="outBox" readonly placeholder="Tanda tangan transaksi akan muncul di sini."></textarea>
+<button id="copyBtn" class="secondary" disabled>Salin hasil</button>
+<p id="errLine"></p>
+<script>
+var PAY_URL = 'https://make.fun/api/entry-fees/pay/2tvoxwAtbKN4C7h7zxZxWq5HRcyVWUNuzVgPtyKA6ZGx';
+var REFERENCE = '2tvoxwAtbKN4C7h7zxZxWq5HRcyVWUNuzVgPtyKA6ZGx';
+var account = null;
+function setErr(t) { document.getElementById('errLine').textContent = t || ''; }
+function setMsg(t) { document.getElementById('msgBox').textContent = t; }
+document.getElementById('connectBtn').addEventListener('click', async function () {
+  setErr('');
+  try {
+    if (!window.solana || !window.solana.isPhantom) { setErr('Dompet Phantom tidak ditemukan. Buka halaman ini di browser dalam aplikasi Phantom.'); return; }
+    var resp = await window.solana.connect();
+    account = resp.publicKey.toString();
+    document.getElementById('walletLine').textContent = 'Terhubung: ' + account;
+    document.getElementById('payBtn').disabled = false;
+    setMsg('Dompet terhubung. Tekan tombol 2 untuk membayar 1 USDC.');
+  } catch (e) { setErr('Gagal menghubungkan dompet: ' + (e && e.message ? e.message : e)); }
+});
+document.getElementById('payBtn').addEventListener('click', async function () {
+  setErr('');
+  try {
+    if (!account) { setErr('Hubungkan dompet dulu.'); return; }
+    setMsg('Mengambil transaksi pembayaran...');
+    var r = await fetch(PAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: account }) });
+    var data = await r.json();
+    if (!data.transaction) { setErr('Server tidak memberi transaksi: ' + JSON.stringify(data)); return; }
+    setMsg((data.message || 'Pembayaran') + '\nMenunggu persetujuanmu di Phantom...');
+    var bytes = Uint8Array.from(atob(data.transaction), function (c) { return c.charCodeAt(0); });
+    var tx;
+    try { tx = solanaWeb3.VersionedTransaction.deserialize(bytes); }
+    catch (e1) { tx = solanaWeb3.Transaction.from(bytes); }
+    var sent = await window.solana.signAndSendTransaction(tx);
+    var sig = sent.signature || sent;
+    var out = 'REFERENCE: ' + REFERENCE + '\nSIGNATURE: ' + sig;
+    document.getElementById('outBox').value = out;
+    document.getElementById('copyBtn').disabled = false;
+    setMsg('Pembayaran terkirim. Salin hasil di bawah dan kirim ke Muse.');
+  } catch (e) { setErr('Pembayaran gagal: ' + (e && e.message ? e.message : e)); setMsg('Pembayaran belum terkirim. Periksa saldo USDC dan SOL dompetmu, lalu coba lagi.'); }
+});
+document.getElementById('copyBtn').addEventListener('click', async function () {
+  var t = document.getElementById('outBox').value;
+  try { await navigator.clipboard.writeText(t); setMsg('Hasil tersalin. Tempel dan kirim ke Muse.'); }
+  catch (e) { document.getElementById('outBox').select(); setMsg('Pilih teks di kotak hasil lalu salin manual.'); }
+});
+</script>
+</body>
+</html>
